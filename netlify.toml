@@ -1,0 +1,6 @@
+# ylistladdes — Netlify config (Git-connected build)
+# Publishes the site at the repo root and the album-art function from netlify/functions.
+
+[build]
+  publish = "."
+  functions = "netlify/functions"

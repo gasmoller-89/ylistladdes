@@ -1,0 +1,10 @@
+{
+  "name": "ylistladdes",
+  "version": "1.0.0",
+  "description": "Ylistladdes — music listening club album database",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
