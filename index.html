@@ -303,6 +303,14 @@ function prep(rows){
     r._y=parseInt(r.y)||0; r._dec=r._y?Math.floor(r._y/10)*10:0;
     r._dt = r.dt ? Date.parse(r.dt) : 0;
   });
+  // Hide albums whose nomination date is still in the future — an album only appears
+  // once its day has arrived, so the list leads with today's pick, not upcoming spoilers.
+  // (?future=show on the URL reveals everything, e.g. for previewing the schedule.)
+  const showFuture = /[?&#]future/.test(location.href);
+  if(!showFuture){
+    const end=new Date(); end.setHours(23,59,59,999); const cutoff=end.getTime();
+    rows = rows.filter(r=> !r._dt || r._dt<=cutoff);   // keep undated rows; drop future-dated ones
+  }
   return rows;
 }
 
@@ -365,7 +373,10 @@ function rowsFromTab(csvText, season, fmt){
     // MODERN (2026, 2027, and all future seasons) — parsed by header name, order-independent.
     const H=headerMap(grid); if(!H) return [];
     const m=H.map;
-    const cDate=col(m,'date'), cNom=col(m,'nominator'), cAr=col(m,'artist'), cAl=col(m,'album'),
+    // Date lives in column A in every modern sheet. Some seasons label it "DATE", some
+    // leave the header blank (e.g. 2026) — so find it by name, and fall back to column 0.
+    let cDate=col(m,'date'); if(cDate<0) cDate=0;
+    const cNom=col(m,'nominator'), cAr=col(m,'artist'), cAl=col(m,'album'),
           cYr=col(m,'year'), cDur=col(m,'duration'), cGen=col(m,'genre'), cSub=col(m,'subgenre'),
           cCtry=col(m,'country'), cAvg=col(m,'average');
     // ratings: prefer "<name> rating", fall back to a bare name column
