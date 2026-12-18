@@ -115,7 +115,7 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 /* Column headers — same grid as a collapsed row, inset to match row content
    (.mlist 18px + .mhd 16px = 34px) so the G/T/S/D letters sit over the scores. */
 .lhead{max-width:1180px;margin:0 auto;padding:6px 34px 0;
-  grid-template-columns:38px minmax(0,1.5fr) 150px minmax(170px,210px) 64px 24px;
+  grid-template-columns:minmax(0,1.5fr) 150px minmax(170px,210px) 64px 24px;
   align-items:center;gap:14px;border-bottom:.5px solid var(--line);display:none;
   position:sticky;top:calc(var(--controls-h,52px) + var(--meta-h,44px));z-index:20;
   background:rgba(255,255,255,.95);backdrop-filter:blur(12px)}
@@ -125,7 +125,7 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .lhead .lh-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;padding:6px 0 8px}
 .lhead .lh-scores>span{display:block}
 @media(max-width:760px){
-  .lhead{padding:0 30px;grid-template-columns:40px 1fr auto 24px;gap:12px}  /* .mlist 16 + .mhd 14 = 30px */
+  .lhead{padding:0 30px;grid-template-columns:1fr auto 24px;gap:12px}  /* .mlist 16 + .mhd 14 = 30px */
   .lhead .lh-scores{display:none}              /* scores are behind the tap on mobile */
   .lhead .lh-nom{display:none}                 /* rows show face only on mobile */
 }
@@ -142,7 +142,6 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 
 <!-- Column headers, aligned to the collapsed-row grid. Score letters sit over the inline scores. -->
 <div class="lhead" id="lhead">
-  <span class="lh-art"></span>
   <span class="lh-main">Album</span>
   <span class="lh-nom">Nominator</span>
   <span class="lh-scores"><span>G</span><span>T</span><span>S</span><span>D</span></span>
@@ -178,18 +177,8 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .mrow.open{background:var(--fill);border-bottom-color:transparent;border-radius:8px}
 .mrow.open .mhd:hover{background:transparent}
 /* collapsed row — DESKTOP grid: album/artist | nominator | reviewer scores | avg | chevron */
-.mrow .mhd{display:grid;grid-template-columns:38px minmax(0,1.5fr) 150px minmax(170px,210px) 64px 24px;align-items:center;gap:14px;padding:11px 16px}
+.mrow .mhd{display:grid;grid-template-columns:minmax(0,1.5fr) 150px minmax(170px,210px) 64px 24px;align-items:center;gap:14px;padding:11px 16px}
 .mrow .mmain{min-width:0}
-/* album-art thumbnail (collapsed row). Hidden image on expand; column space is kept so the title stays put. */
-.mthumb{width:38px;height:38px;border-radius:3px;flex:none;position:relative;background:var(--fill-2);overflow:hidden;transition:opacity .16s}
-.mthumb::after{content:"";position:absolute;inset:0;background:
-  radial-gradient(circle at 50% 50%, var(--line2) 0 3px, transparent 4px),
-  radial-gradient(circle at 50% 50%, transparent 0 9px, var(--line) 9px 10px, transparent 11px);
-  opacity:.6;transition:opacity .3s}
-.mthumb.has::after{opacity:0}
-.mthumb img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s;position:relative}
-.mthumb img.on{opacity:1}
-.mrow.open .mthumb{opacity:0}
 .mrow .mal{font-size:15px;font-weight:400;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow .mar{font-size:13.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
 /* nominator inline (desktop) */
@@ -211,16 +200,6 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .mrow .mdinner{padding:2px 16px 18px 68px;max-width:720px}
 .mrow .mdtop{display:flex;gap:16px;align-items:flex-start}
 .mrow .mdbody{flex:1;min-width:0}
-.mdart{width:128px;height:128px;border-radius:4px;flex:none;background:var(--fill-2);overflow:hidden;position:relative}
-.mdart img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
-.mdart img.on{opacity:1}
-.mdart img.instant{transition:none}
-/* placeholder disc so an expanded row always shows a large art slot */
-.mdart::after{content:"";position:absolute;inset:0;background:
-  radial-gradient(circle at 50% 50%, var(--line2) 0 9px, transparent 10px),
-  radial-gradient(circle at 50% 50%, transparent 0 25px, var(--line) 25px 26px, transparent 27px);
-  opacity:.55;transition:opacity .3s}
-.mdart.has::after{opacity:0}
 .mrow .meta2{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--soft);margin-bottom:14px}
 .mrow .meta2 .mg{display:inline-flex;align-items:center;gap:5px}
 .mrow .meta2 .mg .gd{width:7px;height:7px;border-radius:50%}
@@ -249,17 +228,13 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 @media(max-width:760px){
   .mlist{padding:4px 16px 0}
   .mrow .mhd{display:flex;gap:12px;padding:11px 14px;align-items:center}
-  .mthumb{width:40px;height:40px}
   .mrow .mmain{flex:1;min-width:0}
   .mrow .mal{font-size:15.5px}
   .mrow .mscores{display:none} /* reviewer detail is behind the tap */
   .mrow .mnom-i .mnom-nm{display:none} /* face only, no name, to save width */
   .mrow .mavg{min-width:30px;text-align:right;font-size:17px}
   .mrow .mchev{width:16px;flex:none}
-  .mdart{width:96px;height:96px}
   .mrow .mdtop{gap:13px}
-  /* on mobile the thumb is removed on open (flex reflows), title goes flush; detail aligns there */
-  .mrow.open .mthumb{display:none}
   .mrow .mdinner{padding-left:14px}
 }
 </style>
@@ -373,17 +348,18 @@ function rowsFromTab(csvText, season, fmt){
     // MODERN (2026, 2027, and all future seasons) — parsed by header name, order-independent.
     const H=headerMap(grid); if(!H) return [];
     const m=H.map;
-    // Date lives in column A in every modern sheet. Some seasons label it "DATE", some
-    // leave the header blank (e.g. 2026) — so find it by name, and fall back to column 0.
-    let cDate=col(m,'date'); if(cDate<0) cDate=0;
+    // Some seasons label every column (2027); others leave key columns' headers BLANK
+    // (2026 has no header on date/year/duration/ratings/average). Every modern sheet uses
+    // the SAME fixed column order, so when a header lookup fails, fall back to that position.
+    // fb(found, fixedIdx) — use the by-name hit if there is one, else the known column.
+    const fb=(found,fixed)=> found>=0 ? found : fixed;
     const cNom=col(m,'nominator'), cAr=col(m,'artist'), cAl=col(m,'album'),
-          cYr=col(m,'year'), cDur=col(m,'duration'), cGen=col(m,'genre'), cSub=col(m,'subgenre'),
-          cCtry=col(m,'country'), cAvg=col(m,'average');
-    // ratings: prefer "<name> rating", fall back to a bare name column
-    const cG=col(m,'gabe','rating')>=0?col(m,'gabe','rating'):col(m,'gabe'),
-          cT=col(m,'tim','rating') >=0?col(m,'tim','rating') :col(m,'tim'),
-          cS=col(m,'scott','rating')>=0?col(m,'scott','rating'):col(m,'scott'),
-          cD=col(m,'didi','rating')>=0?col(m,'didi','rating'):col(m,'didi');
+          cGen=col(m,'genre'), cSub=col(m,'subgenre'), cCtry=col(m,'country');
+    const cDate=fb(col(m,'date'),0), cYr=fb(col(m,'year'),4), cDur=fb(col(m,'duration'),5),
+          cAvg=fb(col(m,'average'),13);
+    // ratings: prefer "<name> rating", then a bare name column, then the fixed position.
+    const rate=(name,fixed)=> fb(col(m,name,'rating')>=0?col(m,name,'rating'):col(m,name), fixed);
+    const cG=rate('gabe',9), cT=rate('tim',10), cS=rate('scott',11), cD=rate('didi',12);
     // optional reviewer notes (2027+) — captured now, displayed later
     const nG=col(m,'gabe','notes'), nT=col(m,'tim','notes'), nS=col(m,'scott','notes'), nD=col(m,'didi','notes');
     for(let i=H.dataStart;i<grid.length;i++){
@@ -456,94 +432,8 @@ let _cb=0;                                        // JSONP callback counter (use
 const DEBUG = /[?&#]debug/.test(location.href);  // add #debug to the URL to log preview matching
 function ck(r){return (r.ar+' '+r.al).toLowerCase();}
 
-/* ---------- COVER ART via our cached backend ----------
-   The browser calls /.netlify/functions/cover, which resolves the cover from a
-   SHARED Netlify Blobs cache (hitting MusicBrainz at most once per album, ever).
-   Two local layers on top: an in-memory map and localStorage, so repeat views
-   are instant without even calling the function. Disc placeholder on no-match.
-   ?art=off disables art. */
-const COV={};const _q=[];let _run=0;
-const ART_ON = new URLSearchParams(location.search).get('art')!=='off';
-const ART_ENDPOINT='/.netlify/functions/cover';
-const ART_STORE='ylist-art-v2';
-(function loadArtCache(){
-  try{ const raw=localStorage.getItem(ART_STORE); if(raw){ const o=JSON.parse(raw); if(o&&typeof o==='object') for(const k in o) COV[k]=o[k]; } }catch(e){}
-})();
-let _saveT=null;
-function saveArtCache(){
-  if(_saveT)return; _saveT=setTimeout(()=>{ _saveT=null;
-    try{ const out={}; for(const k in COV){ const v=COV[k]; if(v&&!v.failed) out[k]={art:v.art||null,thumb:v.thumb||null}; } localStorage.setItem(ART_STORE,JSON.stringify(out)); }catch(e){}
-  },800);
-}
-const ART_GAP=120;        // backend is cached, so requests are cheap and fast
-const ART_CONC=4;         // a few in flight at once
-const ART_MAXTRY=5;       // retry cold-miss 503s (server tells us to) with backoff
-function cover(r,cb){
-  const k=ck(r);
-  if(!ART_ON){ if(COV[k]===undefined)COV[k]={art:null}; cb(null,COV[k]); return; }
-  if(COV[k]!==undefined){ cb(COV[k].art,COV[k]); return; }
-  _q.push([r,cb,0]); pump();
-}
-function pump(){ while(_run<ART_CONC && _q.length) startOne(); }
-function startOne(){
-  _run++;
-  const [r,cb,tries]=_q.shift(); const k=ck(r);
-  if(COV[k]!==undefined){ _run--; cb(COV[k].art,COV[k]); setTimeout(pump,4); return; }
-  let settled=false;
-  const after=ms=>{ _run--; setTimeout(pump, ms||0); };
-  const finish=obj=>{ if(settled)return; settled=true; clearTimeout(timer); COV[k]=obj; saveArtCache(); cb(obj.art,obj); after(ART_GAP); };
-  const retry=why=>{
-    if(settled)return; settled=true; clearTimeout(timer);
-    if(tries+1>=ART_MAXTRY){ if(DEBUG)console.log('%c⚠ give up: '+r.ar+' — '+r.al,'color:#c0392b',why); COV[k]={art:null,failed:true}; cb(null,COV[k]); after(ART_GAP); return; }
-    const back=600*Math.pow(2,tries)+Math.random()*400;
-    if(DEBUG)console.log('%c↻ retry '+(tries+1)+' in '+Math.round(back)+'ms: '+r.ar+' — '+r.al,'color:#e67e22',why);
-    _q.push([r,cb,tries+1]); after(back);
-  };
-  const url=`${ART_ENDPOINT}?artist=${encodeURIComponent(r.ar)}&album=${encodeURIComponent(r.al)}`;
-  const timer=setTimeout(()=>retry('timeout'),12000);
-  fetch(url)
-    .then(res=>{
-      if(res.status===503||res.status===429){ retry('http '+res.status); return null; }   // cold miss, MB throttled → retry
-      if(!res.ok){ retry('http '+res.status); return null; }
-      return res.json();
-    })
-    .then(d=>{
-      if(settled||d===null)return;
-      if(DEBUG) console.log('%c🎵 '+r.ar+' — '+r.al,'color:#8a5cf0;font-weight:bold', d.art?('✓ '+(d.matched||'')+' ['+(d.source||'')+']'):'✗ no match → placeholder');
-      finish({art:d.art||null,thumb:d.thumb||d.art||null,matched:d.matched});
-    })
-    .catch(e=>{ retry('error '+e); });
-}
-/* request art and fade it into an <img>. Uses the large image for both thumbnail and
-   detail so the browser downloads it once — expanding is instant. */
-function setThumb(img,r){
-  if(!img)return;
-  cover(r,(art)=>{
-    if(!art)return;
-    const box=img.parentElement;
-    img.onload=()=>{ img.classList.add('on'); if(box)box.classList.add('has'); };
-    img.onerror=()=>{};
-    img.src=art;
-  });
-}
-function fillDetailArt(row,r){
-  const box=row.querySelector('.mdart'), img=box&&box.querySelector('img');
-  if(!box||!img||img.dataset.req)return; img.dataset.req='1';
-  const cached=COV[ck(r)];
-  if(cached && cached.art){
-    box.classList.add('has'); img.classList.add('instant','on');
-    img.onerror=()=>{ box.classList.remove('has'); img.classList.remove('on'); };
-    img.src=cached.art; return;
-  }
-  cover(r,(art)=>{
-    if(!art)return;
-    img.onload=()=>{ box.classList.add('has'); img.classList.add('on');
-      const det=row.querySelector('.mdetail');
-      if(row.classList.contains('open') && det && det.style.maxHeight!=='none'){ det.style.maxHeight=det.scrollHeight+'px'; } };
-    img.onerror=()=>{};
-    img.src=art;
-  });
-}
+/* Album art removed. (The cached cover backend at /.netlify/functions/cover still
+   exists but is no longer called; the list is text-only.) */
 /* ---------- track previews (30s) via iTunes album lookup ---------- */
 const TRK={}; let _tb=0; const _tq=[]; let _trun=0;
 function tracks(cid,cb){
@@ -837,7 +727,8 @@ function sortKind(k){ return (k==='album'||k==='artist'||k==='nom'||k==='genre')
 let _mopen=null; // id of the currently expanded row
 function rowId(r){ return (r.dt||'')+'|'+r.ar+'|'+r.al; }
 function renderMobileList(rows){
-  const el=document.getElementById('mlist');el.innerHTML='';
+  const el=document.getElementById('mlist');
+  el.innerHTML='';
   rows.forEach(r=>{
     const g=GCOL[r.g]||'#bbb';
     const id=rowId(r);
@@ -861,7 +752,6 @@ function renderMobileList(rows){
     }).join('');
     row.innerHTML=`
       <div class="mhd">
-        <div class="mthumb"><img alt=""></div>
         <div class="mmain">
           <div class="mal">${esc(r.al)}</div>
           <div class="mar">${esc(r.ar)}</div>
@@ -874,7 +764,6 @@ function renderMobileList(rows){
       <div class="mdetail">
         <div class="mdinner">
           <div class="mdtop">
-            <div class="mdart"><img alt=""></div>
             <div class="mdbody">
               <div class="meta2">
                 ${r.g?`<span class="mg">${esc(r.g)}${r.sg?' · '+esc(r.sg):''}</span>`:''}
@@ -892,14 +781,13 @@ function renderMobileList(rows){
       </div>`;
     el.appendChild(row);
     const hd=row.querySelector('.mhd'), det=row.querySelector('.mdetail');
-    setThumb(row.querySelector('.mthumb img'), r);
-    if(_mopen===id){ row.classList.add('open'); det.style.maxHeight='none'; fillDetailArt(row,r); wirePlayer(row,r); }
+    if(_mopen===id){ row.classList.add('open'); det.style.maxHeight='none'; wirePlayer(row,r); }
     hd.onclick=()=>{
       const isOpen=row.classList.contains('open');
       // close any other open row
       el.querySelectorAll('.mrow.open').forEach(o=>{ if(o!==row){o.classList.remove('open');o.querySelector('.mdetail').style.maxHeight='0';} });
       if(isOpen){ row.classList.remove('open'); det.style.maxHeight=det.scrollHeight+'px'; requestAnimationFrame(()=>det.style.maxHeight='0'); _mopen=null; }
-      else{ row.classList.add('open'); fillDetailArt(row,r); det.style.maxHeight=det.scrollHeight+'px'; _mopen=id; wirePlayer(row,r);
+      else{ row.classList.add('open'); det.style.maxHeight=det.scrollHeight+'px'; _mopen=id; wirePlayer(row,r);
         det.addEventListener('transitionend',function te(){ if(row.classList.contains('open'))det.style.maxHeight='none'; det.removeEventListener('transitionend',te); }); }
     };
     // "Show notes" toggle inside the expanded detail
