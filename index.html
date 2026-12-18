@@ -163,7 +163,7 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .player.active .pk,.mprev .player .pk{opacity:1;width:24px}
 .spin{animation:spin 0.8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.tnm{font-size:11.5px;color:var(--soft);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:4px}
+.tnm{font-size:11.5px;color:var(--soft);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:6px}
 </style>
 
 <!-- Unified list: tappable expandable rows (no horizontal scroll). Reviewer scores inline on wide screens. -->
@@ -236,6 +236,7 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
   .mrow .mchev{width:16px;flex:none}
   .mrow .mdtop{gap:13px}
   .mrow .mdinner{padding-left:14px}
+  .tnm{max-width:150px}   /* keep the current-song name from crowding the controls on small screens */
 }
 </style>
 <div class="mlist" id="mlist"></div>
@@ -432,8 +433,33 @@ let _cb=0;                                        // JSONP callback counter (use
 const DEBUG = /[?&#]debug/.test(location.href);  // add #debug to the URL to log preview matching
 function ck(r){return (r.ar+' '+r.al).toLowerCase();}
 
-/* Album art removed. (The cached cover backend at /.netlify/functions/cover still
-   exists but is no longer called; the list is text-only.) */
+/* String-match helpers used by the preview resolver below. (These used to live in the
+   album-art matcher; art is gone, but the preview still needs them.) */
+function pNorm(s){
+  return (s||'').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/&/g,' and ')
+    .replace(/\b(feat|ft|featuring)\b[\s\S]*$/,'')
+    .replace(/[\(\[][^\)\]]*[\)\]]/g,' ')
+    .replace(/\b(deluxe|remaster(ed)?|expanded|edition|version|anniversary|reissue|mono|stereo|bonus|disc|vol)\b/g,' ')
+    .replace(/[^a-z0-9]+/g,' ').trim();
+}
+function pTokens(s){ return pNorm(s).split(' ').filter(Boolean); }
+function sim(a,b){
+  const na=pNorm(a), nb=pNorm(b);
+  if(!na||!nb) return 0;
+  if(na===nb) return 1;
+  const s=na.length<=nb.length?na:nb, l=na.length<=nb.length?nb:na;
+  if(s.length>=3 && (l===s || l.startsWith(s+' ') || l.endsWith(' '+s) || l.includes(' '+s+' '))) return 0.92;
+  const A=new Set(pTokens(a)), B=new Set(pTokens(b));
+  if(!A.size||!B.size) return 0;
+  let inter=0; A.forEach(t=>{ if(B.has(t)) inter++; });
+  const dice=(2*inter)/(A.size+B.size);
+  const small=A.size<=B.size?A:B, big=A.size<=B.size?B:A;
+  let allIn=true; small.forEach(t=>{ if(!big.has(t)) allIn=false; });
+  return allIn ? Math.max(dice,0.8) : dice;
+}
+function primaryArtist(s){ return (s||'').split(/,|&|\bfeat\b|\bfeaturing\b|\bwith\b|\sx\s/i)[0]; }
 /* ---------- track previews (30s) via iTunes album lookup ---------- */
 const TRK={}; let _tb=0; const _tq=[]; let _trun=0;
 function tracks(cid,cb){
