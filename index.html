@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ylistladdes</title>
-<meta name="claude:search" content="Ylistladdes is a searchable archive of every album nominated across seasons of a music listening club, shown as a sortable list of expandable rows. Each album shows its nominator, average score, season, and the four members' individual ratings. Filter by nominator, season, genre, country and decade with dropdowns; sort alphabetically, by year, by score or by date. Sticky controls and column headers stay pinned while scrolling. Airy, light, white-space-forward design. Pulls live from a Google Sheet when deployed, with embedded data as a fallback.">
+<meta name="claude:search" content="Ylistladdes is a searchable archive of every album nominated across seasons of a music listening club, shown as a sortable list of expandable rows. Each album shows its nominator, average score, season, and the four members' individual ratings. Filter by nominator, season, genre, country and decade with dropdowns; sort alphabetically, by year, by score or by date. Seasons 1 to 5 hold the earlier daily themed playlists, each opening to its full track listing with who added every song. Sticky controls and column headers stay pinned while scrolling. Airy, light, white-space-forward design. Pulls live from a Google Sheet when deployed, with embedded data as a fallback.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
@@ -72,16 +72,11 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .opt .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .opt .n{color:var(--faint);font-size:12px;font-weight:300;font-variant-numeric:tabular-nums}
 
-/* ===== MOBILE HEADER: collapse-on-scroll + Filters sheet =====
-   Desktop keeps the inline chip row untouched. Below 760px the search collapses
-   to a tap icon on scroll, the 5 filter chips become one "Filters" button that
-   opens a bottom sheet, and a single slim bar stays pinned. */
-.m-filtbtn,.sheet,.sheet-scrim{display:none}   /* mobile-only, shown in the media query */
+/* ===== MOBILE HEADER: collapse-on-scroll + Filters sheet (desktop unchanged) ===== */
+.m-filtbtn,.sheet,.sheet-scrim{display:none}
 @media(max-width:760px){
-  /* --- the sticky controls become one slim bar --- */
   .controls{margin-top:14px}
   .cinner{padding:10px 16px;gap:8px;flex-wrap:nowrap}
-  /* search: full field at top, collapses to a clean 40px icon button once scrolled */
   .srch{min-width:0;transition:max-width .22s ease}
   .srch input{transition:padding .2s ease, background .15s}
   .srch svg{transition:left .2s ease}
@@ -90,11 +85,9 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
   body.sc .srch input::placeholder{color:transparent}
   body.sc .srch svg{left:12px}
   body.sc .srch .x{display:none!important}
-  body.sc .srch:focus-within{flex:1;max-width:none;width:auto}   /* tapping the icon re-expands inline */
+  body.sc .srch:focus-within{flex:1;max-width:none;width:auto}
   body.sc .srch:focus-within input{padding:0 36px;width:100%;color:var(--ink)}
-  /* hide the inline desktop chips on mobile; use the Filters button instead */
   .cinner .dd{display:none}
-  /* Filters button (opens the sheet) + inline Sort live on the control bar */
   .m-filtbtn{display:flex;align-items:center;gap:6px;background:transparent;border:.5px solid var(--line2);
     border-radius:var(--r);padding:0 12px;height:40px;font-size:14px;font-weight:400;color:var(--ink);
     cursor:pointer;white-space:nowrap;flex:none;transition:background .13s,border-color .13s}
@@ -102,10 +95,8 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
   .m-filtbtn .fcnt{background:#fff;color:var(--ink);border-radius:20px;font-size:10.5px;font-weight:500;
     min-width:16px;height:16px;display:flex;align-items:center;justify-content:center;padding:0 5px}
   .m-filtbtn svg{width:15px;height:15px}
-  body.sc .m-filtbtn{height:36px}            /* a touch slimmer once scrolled */
+  body.sc .m-filtbtn{height:36px}
   body.sc .cinner{padding:7px 16px}
-
-  /* --- bottom sheet that hosts the 5 filter menus on mobile --- */
   .sheet-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:90;opacity:0;
     pointer-events:none;transition:opacity .2s ease}
   .sheet-scrim.open{opacity:1;pointer-events:auto}
@@ -118,9 +109,9 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
   .sheet-head h3{font-size:16px;font-weight:500;margin:0}
   .sheet-head .sclr{font-size:14px;color:var(--soft);background:none;border:none;cursor:pointer}
   .sheet-body{overflow-y:auto;padding:4px 10px 8px;-webkit-overflow-scrolling:touch}
-  /* each filter becomes a collapsible section inside the sheet */
   .sheet-sec{border-bottom:.5px solid var(--line)}
   .sheet-sec:last-child{border-bottom:none}
+  .sheet-sec.hidden{display:none}
   .sheet-sec>.sh{display:flex;align-items:center;justify-content:space-between;padding:14px 10px;cursor:pointer;font-size:15px;font-weight:400}
   .sheet-sec>.sh .shc{display:flex;align-items:center;gap:8px}
   .sheet-sec>.sh .fcnt{background:var(--ink);color:#fff;border-radius:20px;font-size:10.5px;font-weight:500;min-width:17px;height:17px;display:flex;align-items:center;justify-content:center;padding:0 5px}
@@ -128,7 +119,6 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
   .sheet-sec.open>.sh .car{transform:rotate(180deg)}
   .sheet-sec .sbody{display:none;padding:0 2px 8px}
   .sheet-sec.open .sbody{display:block}
-  /* the moved-in .menu loses its popover styling inside the sheet */
   .sheet .menu{position:static;display:block;border:none;box-shadow:none;padding:0;max-height:none;min-width:0;background:none}
   .sheet-done{margin:8px 16px calc(16px + env(safe-area-inset-bottom));padding:13px;border:none;border-radius:10px;
     background:var(--ink);color:#fff;font-size:15px;font-weight:500;cursor:pointer}
@@ -300,6 +290,41 @@ button,select,input{font:inherit;color:inherit;letter-spacing:inherit}
 .mrow .mnotes .nrow + .nrow{border-top:.5px solid var(--line)}
 .mrow .mnotes .nn{font-size:12px;font-weight:500;color:var(--ink)}
 .mrow .mnotes .nt{font-size:13px;color:var(--soft);line-height:1.45}
+/* Songs of Day (playlist seasons 1-5): track list inside an expanded playlist row */
+.mrow .mdinner.sod{padding:2px 0 18px;max-width:none}
+.mrow .mdinner.sod .meta2{padding:0 16px}
+.mrow .mdinner.sod .mprevw{margin:0 16px;max-width:none}
+.mrow .ptracks{list-style:none;margin:0 0 14px;padding:0}
+.mrow .ptr{display:grid;grid-template-columns:minmax(0,1.5fr) 150px minmax(170px,210px) 64px 24px;gap:14px;align-items:center;padding:7px 16px;cursor:pointer;border-radius:8px;position:relative}
+.mrow .ptr::after{content:"";position:absolute;left:16px;right:16px;bottom:0;border-bottom:.5px solid var(--line)}
+.mrow .ptr:last-child::after{display:none}
+.mrow .ptr:hover{background:var(--fill-2)}
+.mrow .ptr .pm{display:flex;gap:10px;align-items:baseline;min-width:0}
+.mrow .ptr .pt{min-width:0}
+.mrow .ptr.nopv{cursor:default}.mrow .ptr.nopv:hover{background:none}
+.mrow .ptr .pi{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums;width:16px;flex:none;text-align:right}
+.mrow .ptr.now .pi{color:var(--ink)}
+.mrow .ptr .ps{font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .ptr.now .ps{font-weight:500}
+.mrow .ptr .pa{font-size:12.5px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+.mrow .ptr .pb{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);min-width:0}
+.mrow .ptr .pb .mnf{width:24px;height:24px}
+/* repost tag: a song that already appeared on an earlier playlist */
+.rp{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px 0 6px;border-radius:3px;font-size:11px;font-weight:500;letter-spacing:.01em;color:#c74a3a;background:rgba(199,74,58,.09);white-space:nowrap;cursor:default}
+.rp svg{width:11px;height:11px;flex:none}
+.rpw{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.rpd{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mrow .mal.untitled{color:var(--faint)}
+.mrow .mscores.sodrp{display:block;text-align:left}
+.mrow .ptr.hit .ps{font-weight:500}
+.mrow .ptr.hit::before{content:"";position:absolute;left:6px;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--ink)}
+.mrow .phit{color:var(--ink)}
+.mlist .lhead.sodhd{position:static;display:grid;max-width:none;margin:22px 0 0;padding:6px 16px 0;backdrop-filter:none;background:none}
+@media(max-width:760px){.mlist .lhead.sodhd{padding:0 14px}}
+.mrow .mprevw .spl{margin-left:auto;font-size:12.5px;color:var(--soft);text-decoration:none;white-space:nowrap}
+.mrow .mprevw .spl:hover{color:var(--ink)}
+.mrow .mscores .ms.cnt{color:var(--soft);font-weight:400}
+@media(max-width:760px){.mrow .ptr{grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:7px 14px}.mrow .ptr::after{left:14px;right:14px}.mrow .ptr .pb .pbn,.mrow .ptr .rpd,.mrow .ptr .pe{display:none}.mrow .ptr .pr{order:1}.mrow .ptr .pb{order:2}.mrow .mscores.sodrp{display:none}.mrow .mdinner.sod .meta2{padding:0 14px}.mrow .mdinner.sod .mprevw{margin:0 14px}}
 .mrow .mprevw{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:.5px solid var(--line)}
 .mrow .mprevw .mpl{font-size:11px;letter-spacing:.015em;color:var(--faint);font-weight:400}
 .mrow .mprevw .player button{width:30px;height:30px}
@@ -351,6 +376,42 @@ const GCOL={Electronic:"#3aa865",Rock:"#d4503a",Pop:"#c9519e",Experimental:"#8a5
 const REVIEWERS=[{k:'G',w:'G',name:'Gabe'},{k:'T',w:'T',name:'Tim'},{k:'S',w:'S',name:'Scott'},{k:'D',w:'D',name:'Didi'}];
 
 let DATA = [];
+
+/* Headshots are embedded as long data URIs. Turn each into a short blob: URL once, so a list of
+   hundreds of rows doesn't repeat ~20 KB of image text per avatar. */
+try{ for(const k in FACES){ const m=/^data:([^;]+);base64,(.*)$/.exec(FACES[k]); if(!m) continue;
+  const bin=atob(m[2]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  FACES[k]=URL.createObjectURL(new Blob([u],{type:m[1]})); } }catch(e){}
+
+/* ---------- Songs of Day: the playlist era (Seasons 1-5, 2020-2024) ----------
+   A fixed archive exported from Spotify, so it never changes and is not read from the sheet.
+   One record per playlist: dt (date), s (season), t (theme), n (who created it),
+   id (Spotify playlist id), tr (tracks: [song, artist, added by, preview id, Spotify track id]). */
+const SOD_INLINE = null;
+const SOD_SEASONS=[5,4,3,2,1];
+const SOD_COUNTS={5:238,4:188,3:218,2:251,1:187};   // playlists per season (fixed archive)
+let SOD=[]; let _sodLoading=null; let _lastSod=false;
+let sodState='idle';   // idle | loading | ready | failed. Loaded once; a failure is never retried in a loop.
+function loadSOD(){
+  if(sodState==='ready'||sodState==='failed') return Promise.resolve(SOD);
+  if(SOD_INLINE){ SOD=prepSOD(SOD_INLINE); sodState='ready'; return Promise.resolve(SOD); }
+  if(!_sodLoading){
+    sodState='loading';
+    _sodLoading=fetch('songs-of-day.json')
+      .then(r=>{ if(!r.ok) throw new Error('songs-of-day.json '+r.status); return r.json(); })
+      .then(d=>{ SOD=prepSOD(d); sodState='ready'; return SOD; })
+      .catch(e=>{ sodState='failed'; if(DEBUG) console.log('Songs of Day failed to load',e); return SOD; });
+  }
+  return _sodLoading;
+}
+function prepSOD(list){
+  list.forEach(p=>{ p._dt=Date.parse(p.dt); p._th=(p.t||'').toLowerCase(); p.tr.forEach(x=>{ x._h=(x[0]+' '+x[1]).toLowerCase(); }); });
+  return list;
+}
+function seasonYear(s){ return String(2019+s); }
+function isSODSeason(s){ return s<=5; }
+function sodMode(){ return st.f.season.size>0 && [...st.f.season].every(isSODSeason); }
+
 
 /* genre label cleanups (applied to both live sheet data and the baked fallback) */
 const GENRE_RENAME={"Christmas (Mandatory)":"Christmas"};
@@ -669,6 +730,8 @@ function syncPlayerUI(){
     el.classList.toggle('active',active&&(pstate==='playing'||pstate==='loading'));
     const tn=el.querySelector('.tnm');
     if(tn){ tn.textContent = (active&&player.list.length)? player.list[player.idx].name : ''; }
+    const box=el.closest('.mrow');
+    if(box) box.querySelectorAll('.ptr').forEach(li=>li.classList.toggle('now', active&&player.list.length&&pstate!=='idle'&&player.list[player.idx]&&player.list[player.idx].i===+li.dataset.i));
   });
 }
 const ICON_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
@@ -711,8 +774,13 @@ function buildMenus(){
       row.onclick=e=>{e.stopPropagation();const v=items[i].val;st.f[fkey].has(v)?st.f[fkey].delete(v):st.f[fkey].add(v);render();};
     });
   };
-  mk('m-nom',NOMS.map(n=>({label:n,val:n,count:cntN(n),dot:PHEX[n]})),'nom');
-  mk('m-season',seasons.map(s=>({label:"Season "+s+" · "+(s===7?'2026':s===6?'2025':s),val:s,count:cntSeason(s)})),'season');
+  if(sodMode()) mk('m-nom',NOMS.filter(n=>n!=='Paste').map(n=>({label:n,val:n,count:SOD.filter(p=>p.n===n&&st.f.season.has(p.s)).length,dot:PHEX[n]})),'nom');
+  else mk('m-nom',NOMS.map(n=>({label:n,val:n,count:cntN(n),dot:PHEX[n]})),'nom');
+  const sodSeasons=SOD_SEASONS;
+  const sodCount=s=>SOD_COUNTS[s];
+  mk('m-season',seasons.map(s=>({label:"Season "+s+" · "+seasonYear(s),val:s,count:cntSeason(s)}))
+    .concat(sodSeasons.map(s=>({label:"Season "+s+" · "+seasonYear(s),val:s,count:sodCount(s)}))),'season');
+
   mk('m-genre',genres.map(g=>({label:g,val:g,count:cnt('g',g),dot:GCOL[g]||'#aaa'})),'genre');
   mk('m-country',countries.map(c=>({label:c,val:c,count:cnt('c',c)})),'country');
   mk('m-decade',decades.map(d=>({label:d+'s',val:d,count:cntDec(d)})),'decade');
@@ -721,8 +789,8 @@ function buildMenus(){
     b.classList.toggle('active',n>0);
     b.innerHTML=`${name}${n>0?` <span class="cnt">${n}</span>`:''} <span class="car">&#9662;</span>`;
   };
-  upd('nom','b-nom','Nominator');upd('season','b-season','Season');upd('genre','b-genre','Genre');upd('country','b-country','Country');upd('decade','b-decade','Decade');
-  if(typeof updateFilterBadges==='function') updateFilterBadges();   // keep the mobile Filters badge + sheet counts in sync
+  upd('nom','b-nom',sodMode()?'Created by':'Nominator');upd('season','b-season','Season');upd('genre','b-genre','Genre');upd('country','b-country','Country');upd('decade','b-decade','Decade');
+  if(typeof updateFilterBadges==='function') updateFilterBadges();   // keep mobile Filters badge + sheet in sync
 }
 
 /* ---------- card-view sort control ---------- */
@@ -739,7 +807,9 @@ const SORT_OPTS=[
   {k:'S',label:'Scott’s score'},
   {k:'D',label:'Didi’s score'},
 ];
-function sortLabel(k){ const o=SORT_OPTS.find(o=>o.k===k); return o?o.label:'Date nominated'; }
+const SOD_SORT_OPTS=[{k:'date',label:'Date'},{k:'album',label:'Playlist name'},{k:'nom',label:'Created by'}];
+function sortOpts(){ return sodMode()?SOD_SORT_OPTS:SORT_OPTS; }
+function sortLabel(k){ const o=sortOpts().find(o=>o.k===k); return o?o.label:sortOpts()[0].label; }
 function buildCardSort(){
   const wrap=document.getElementById('cardsort');
   wrap.classList.add('show'); // sort bar always visible
@@ -747,7 +817,7 @@ function buildCardSort(){
   document.getElementById('sortdir').textContent = st.sortDir===1?'↑':'↓';
   const menu=document.getElementById('m-sort');
   const tick='<svg class="tick" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>';
-  menu.innerHTML=SORT_OPTS.map(o=>`<div class="sopt${st.sortK===o.k?' sel':''}" data-k="${o.k}"><span class="nm">${o.label}</span>${st.sortK===o.k?tick:''}</div>`).join('');
+  menu.innerHTML=sortOpts().map(o=>`<div class="sopt${st.sortK===o.k?' sel':''}" data-k="${o.k}"><span class="nm">${o.label}</span>${st.sortK===o.k?tick:''}</div>`).join('');
   [...menu.children].forEach(row=>{
     row.onclick=e=>{e.stopPropagation();const k=row.dataset.k;if(st.sortK!==k){st.sortK=k;st.sortDir=sortKind(k);}closeMenus();render();};
   });
@@ -764,9 +834,6 @@ document.addEventListener('click',closeMenus);
 const MQ_MOBILE=window.matchMedia('(max-width:760px)');
 const FILTER_DEFS=[['nom','Nominator','m-nom'],['season','Season','m-season'],['genre','Genre','m-genre'],['country','Country','m-country'],['decade','Decade','m-decade']];
 let _sheetBuilt=false;
-
-// Build the sheet's sections once, moving each real .menu element inside. The menus
-// keep their IDs and row handlers, so buildMenus() and selection keep working.
 function buildSheet(){
   if(_sheetBuilt)return;
   const body=document.getElementById('sheet-body');
@@ -778,26 +845,30 @@ function buildSheet(){
   });
   _sheetBuilt=true;
 }
-// Move menus into the sheet (mobile) or back to their chips (desktop)
 function placeMenus(toSheet){
   FILTER_DEFS.forEach(([fkey,label,mid])=>{
     const menu=document.getElementById(mid); if(!menu)return;
-    if(toSheet){
-      const sec=document.querySelector(`.sheet-sec[data-fkey="${fkey}"]`);
-      sec && sec.querySelector('.sbody').appendChild(menu);
-    } else {
-      const chip=document.querySelector(`.dd[data-dd="${fkey}"]`);
-      chip && chip.appendChild(menu);
-    }
+    if(toSheet){ const sec=document.querySelector(`.sheet-sec[data-fkey="${fkey}"]`); sec && sec.querySelector('.sbody').appendChild(menu); }
+    else { const chip=document.querySelector(`.dd[data-dd="${fkey}"]`); chip && chip.appendChild(menu); }
   });
 }
 function syncSheetLayout(){
   if(MQ_MOBILE.matches){ buildSheet(); placeMenus(true); }
   else { placeMenus(false); closeSheet(); }
 }
+// In Songs of Day mode genre/country/decade don't apply, and "Nominator" becomes "Created by".
+function syncSheetMode(){
+  if(!_sheetBuilt) return;
+  const sod = (typeof sodMode==='function') && sodMode();
+  FILTER_DEFS.forEach(([fkey,label])=>{
+    const sec=document.querySelector(`.sheet-sec[data-fkey="${fkey}"]`); if(!sec)return;
+    const hide = sod && (fkey==='genre'||fkey==='country'||fkey==='decade');
+    sec.classList.toggle('hidden',hide);
+    if(fkey==='nom'){ const l=sec.querySelector('.shl'); if(l) l.textContent = sod?'Created by':'Nominator'; }
+  });
+}
 function openSheet(){ document.getElementById('sheet').classList.add('open'); document.getElementById('sheet-scrim').classList.add('open'); document.body.style.overflow='hidden'; }
 function closeSheet(){ const s=document.getElementById('sheet'),sc=document.getElementById('sheet-scrim'); if(s)s.classList.remove('open'); if(sc)sc.classList.remove('open'); document.body.style.overflow=''; }
-// Filters button badge + per-section counts
 function updateFilterBadges(){
   let total=0; FILTER_DEFS.forEach(([fkey])=>{ total+=st.f[fkey].size; });
   const btn=document.getElementById('m-filtbtn');
@@ -808,21 +879,19 @@ function updateFilterBadges(){
     const n=st.f[fkey].size, c=sec.querySelector('.fcnt');
     if(c){ c.textContent=n; c.style.display=n>0?'flex':'none'; }
   });
+  syncSheetMode();
 }
 document.getElementById('m-filtbtn').onclick=e=>{e.stopPropagation();openSheet();};
 document.getElementById('sheet-scrim').onclick=closeSheet;
 document.getElementById('sheet-done').onclick=closeSheet;
 document.getElementById('sheet-clear').onclick=()=>{ FILTER_DEFS.forEach(([fkey])=>st.f[fkey].clear()); render(); };
 MQ_MOBILE.addEventListener('change',syncSheetLayout);
-
-// collapse-on-scroll: toggle body.sc past a threshold (mobile CSS keys off it)
 let _scTicking=false, _scState=false;
 function onScroll(){
   if(_scTicking)return; _scTicking=true;
   requestAnimationFrame(()=>{
     const on=window.scrollY>80;
     if(on!==_scState){ _scState=on; document.body.classList.toggle('sc',on);
-      // the slim bar is a different height — re-measure so meta/headers pin flush
       requestAnimationFrame(()=>{ try{syncControlsH();}catch(e){} }); }
     _scTicking=false;
   });
@@ -832,7 +901,7 @@ window.addEventListener('scroll',onScroll,{passive:true});
 /* ---------- filter + sort ---------- */
 function apply(){
   let rows=DATA.filter(r=>{
-    if(st.q){const q=st.q.toLowerCase();const h=(r.al+' '+r.ar+' '+r.g+' '+(r.sg||'')+' '+r.c+' '+r.n+' '+r.y).toLowerCase();if(!h.includes(q))return false;}
+    if(st.q){const q=st.q.toLowerCase();const h=(r.al+' '+r.ar+' '+r.g+' '+(r.sg||'')+' '+r.c+' '+r.y).toLowerCase();  /* the line item only, not who nominated it */if(!h.includes(q))return false;}
     const f=st.f;
     if(f.nom.size&&!f.nom.has(r.n))return false;
     if(f.season.size&&!f.season.has(r.s))return false;
@@ -875,9 +944,28 @@ function scoreColor(v){
 function render(){
   buildMenus();
   buildCardSort();
-  const rows=apply();
+  const sod=sodMode();
+  if(sod && sodState==='idle'){ loadSOD().then(()=>{ if(sodMode()) render(); }); }
+  if(sod!==_lastSod){ _lastSod=sod; st.sortK='date'; st.sortDir=sod?1:-1; _mopen=null; }
+  document.getElementById('m-season').classList.toggle('right',sod);
+  ['genre','country','decade'].forEach(k=>{ const d=document.querySelector(`.dd[data-dd="${k}"]`); if(d) d.style.display=sod?'none':''; });
+  const lhd=document.getElementById('lhead');
+  lhd.querySelector('.lh-main').textContent=sod?'Playlist':'Album';
+  lhd.querySelector('.lh-nom').textContent=sod?'Created by':'Nominator';
+  lhd.querySelector('.lh-avg').textContent=sod?'':'Avg';
+  lhd.querySelector('.lh-scores').style.visibility=sod?'hidden':'';
+  const rows=sod?applySOD():apply();
+  // Albums and playlists can show together: when album and playlist seasons are both picked, or
+  // when a search runs with no season picked. Playlists follow the albums under their own heading.
+  // Genre, country and decade only describe albums, so playlists step aside while one is set.
+  const sodSel=[...st.f.season].some(isSODSeason), albSel=[...st.f.season].some(x=>!isSODSeason(x));
+  const albumOnlyF=st.f.genre.size+st.f.country.size+st.f.decade.size>0;
+  const mixed=!sod && !albumOnlyF && ((sodSel&&albSel) || (!st.f.season.size && !!st.q.trim()));
+  if(mixed && sodState==='idle') loadSOD().then(()=>{ if(!sodMode()) render(); });
+  const prows=mixed?applySOD(!sodSel):[];
   document.getElementById('rc').textContent=rows.length;
-  document.getElementById('rcl').textContent=rows.length===1?'album':'albums';
+  document.getElementById('rcl').innerHTML=(sod?(rows.length===1?'playlist':'playlists'):(rows.length===1?'album':'albums'))
+    +(prows.length?` <span style="color:var(--faint)">·</span> <b>${prows.length}</b> ${prows.length===1?'playlist':'playlists'}`:'');
   document.getElementById('qx').style.display=st.q?'block':'none';
   const act=document.getElementById('active');act.innerHTML='';
   const addPill=(label,dot,onrm)=>{const p=document.createElement('div');p.className='pill';p.innerHTML=`${label}<span class="pc">&times;</span>`;p.querySelector('.pc').onclick=onrm;act.appendChild(p);};
@@ -890,10 +978,15 @@ function render(){
   if(anyF){const c=document.createElement('button');c.className='clearall';c.textContent='Clear all';c.onclick=clearAll;act.appendChild(c);}
   if(typeof syncControlsH==='function') syncControlsH();   // meta height may change as filter pills come/go
   const ml=document.getElementById('mlist'),emp=document.getElementById('empty'),lh=document.getElementById('lhead');
-  if(!rows.length){ml.style.display='none';lh.classList.remove('show');emp.style.display='block';return;}
+  { const e=document.getElementById('empty').children;
+    const msg = (sod&&sodState==='loading')?['Loading playlists','']:(sod&&sodState==='failed')?['Playlists didn’t load','Refresh the page to try again.']:['Nothing here','Try clearing a filter.'];
+    if(e.length>1){ e[0].textContent=msg[0]; e[1].textContent=msg[1]; } }
+  if(!rows.length && !prows.length){ml.style.display='none';lh.classList.remove('show');emp.style.display='block';return;}
   emp.style.display='none';
-  lh.classList.add('show');
-  ml.style.display='block';renderMobileList(rows);
+  lh.classList.toggle('show', rows.length>0);
+  ml.style.display='block';
+  if(sod) renderPlaylists(rows);
+  else{ renderMobileList(rows); if(prows.length) renderPlaylists(prows,true); }
 }
 
 /* sort direction default for a column: text ascending, numbers descending */
@@ -903,19 +996,17 @@ function sortKind(k){ return (k==='album'||k==='artist'||k==='nom'||k==='genre')
    On wide screens the collapsed row also shows the four reviewer scores inline. */
 let _mopen=null; // id of the currently expanded row
 function rowId(r){ return (r.dt||'')+'|'+r.ar+'|'+r.al; }
-function seasonLabel(s){ const yr={8:'2027',7:'2026',6:'2025',5:'2024',4:'2023',3:'2022',2:'2021',1:'2020'}[s]; return 'Season '+s+(yr?' · '+yr:''); }
 function renderMobileList(rows){
   const el=document.getElementById('mlist');
   el.innerHTML='';
-  // Show a season divider at each season boundary, but only when the list is sorted by
-  // date (the only sort where seasons form contiguous blocks). Keeps Season 8 clearly
-  // separated from Season 7 when the new season begins.
+  // Season divider at each boundary, but only when sorted by date (the one sort where
+  // seasons form contiguous blocks). Keeps Season 8 clearly separated when it begins.
   const showDividers = (st.sortK==='date');
   let _prevSeason=null;
   rows.forEach(r=>{
     if(showDividers && r.s!==_prevSeason){
       const d=document.createElement('div'); d.className='season-div';
-      d.innerHTML=`<span>${seasonLabel(r.s)}</span>`;
+      d.innerHTML=`<span>Season ${r.s} · ${seasonYear(r.s)}</span>`;
       el.appendChild(d);
       _prevSeason=r.s;
     }
@@ -993,6 +1084,97 @@ function renderMobileList(rows){
   });
 }
 
+
+/* ---------- Songs of Day rows ---------- */
+function sodMatch(p,q){ return !q || p._th.includes(q) || p.tr.some(x=>x._h.includes(q)); }
+function applySOD(allSeasons){
+  const q=st.q.trim().toLowerCase();
+  const rows=SOD.filter(p=>(allSeasons||st.f.season.has(p.s)) && (!st.f.nom.size||st.f.nom.has(p.n)) && sodMatch(p,q));
+  const dir=st.sortDir, txt=(a,b)=>a<b?-dir:a>b?dir:0;
+  rows.sort((a,b)=>{ switch(st.sortK){
+    case 'album': return txt(a.t.toLowerCase(),b.t.toLowerCase());
+    case 'nom': return txt(a.n,b.n)||(a._dt-b._dt);
+    default: return (a._dt-b._dt)*(allSeasons?-1:dir); } });
+  return rows;
+}
+const RP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>';
+function repostTag(r){
+  const n=r.k-1, tip=`First added ${fmtDate(r.d)} by ${r.b}${r.p?' in “'+r.p+'”':''}`;
+  return `<span class="rpw"><span class="rp" title="${esc(tip)}">${RP_ICON}Repost${n>1?' ×'+n:''}</span><span class="rpd" title="${esc(tip)}">${fmtDate(r.d)}</span></span>`;
+}
+function fmtLong(iso){ const [y,m,d]=iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}); }
+function sodPlayer(el,p,start){
+  const list=p.tr.map((x,i)=>({name:x[0],url:x[3]?'https://p.scdn.co/mp3-preview/'+x[3]:'',i})).filter(x=>x.url);
+  if(!list.length) return;
+  const at=start==null?0:Math.max(0,list.findIndex(x=>x.i===start));
+  if(player.el===el && player.list.length && start==null){
+    if(pstate==='playing') audio.pause(); else { setState('loading'); audio.play().catch(()=>setState('paused')); }
+    return;
+  }
+  if(player.el!==el){ stopPlay(); player={cid:null,list,idx:0,el}; }
+  playIdx(at);
+}
+function renderPlaylists(rows,append){
+  const el=document.getElementById('mlist');
+  if(!append) el.innerHTML='';
+  else{
+    const hd=document.createElement('div'); hd.className='lhead show sodhd';
+    hd.innerHTML=`<span class="lh-main">Playlists</span><span class="lh-nom">Created by</span><span class="lh-scores"></span><span class="lh-avg"></span><span class="lh-chev"></span>`;
+    el.appendChild(hd);
+  }
+  const q=st.q.trim().toLowerCase();
+  rows.forEach(p=>{
+    const id='sod|'+p.id;
+    const row=document.createElement('div');row.className='mrow';
+    const nrp=p.tr.filter(t=>t[5]).length;
+    const hasPv=p.tr.some(t=>t[3]);
+    const hits=q?p.tr.filter(t=>t._h.includes(q)).length:0;
+    const tracksHTML=()=>p.tr.map((t,i)=>`<li class="ptr${t[3]?'':' nopv'}${q&&t._h.includes(q)?' hit':''}" data-i="${i}">
+        <span class="pm"><span class="pi">${i+1}</span><span class="pt"><div class="ps">${esc(t[0])}</div><div class="pa">${esc(t[1])}</div></span></span>
+        <span class="pb">${t[2]?face(t[2],'mnf'):''}<span class="pbn">${esc(t[2])}</span></span>
+        <span class="pr">${t[5]?repostTag(t[5]):''}</span><span class="pe"></span><span class="pe"></span></li>`).join('');
+    row.innerHTML=`
+      <div class="mhd">
+        <div class="mmain">
+          <div class="mal${p.t?'':' untitled'}">${p.t?esc(p.t):'Untitled'}</div>
+          <div class="mar">${fmtDate(p.dt)}${q&&!p.t.toLowerCase().includes(q)&&hits?` <span class="phit">· ${hits} matching song${hits>1?'s':''}</span>`:''}</div>
+        </div>
+        <div class="mnom-i">${face(p.n,'mnf')}<span class="mnom-nm">${p.n}</span></div>
+        <div class="mscores sodrp">${nrp?`<span class="rp">${RP_ICON}${nrp} repost${nrp>1?'s':''}</span>`:''}</div>
+        <div class="mavg"></div>
+        <div class="mchev"><svg width="8" height="12" viewBox="0 0 8 12" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 1l5 5-5 5"/></svg></div>
+      </div>
+      <div class="mdetail">
+        <div class="mdinner sod">
+          <div class="meta2"><span>${fmtLong(p.dt)}</span><span>Season ${p.s}</span><span>Created by ${p.n}</span></div>
+          <ol class="ptracks"></ol>
+          <div class="mprevw">${hasPv?`<span class="mpl">Preview</span>${playerHTML(false)}`:''}<a class="spl" href="https://open.spotify.com/playlist/${esc(p.id)}" target="_blank" rel="noopener">Open in Spotify ↗</a></div>
+        </div>
+      </div>`;
+    el.appendChild(row);
+    const hd=row.querySelector('.mhd'), det=row.querySelector('.mdetail');
+    const fill=()=>{ const ol=row.querySelector('.ptracks'); if(!ol.firstChild) ol.innerHTML=tracksHTML(); };
+    const wire=()=>{
+      fill();
+      const pl=row.querySelector('[data-player]');
+      if(pl){
+        pl.querySelector('.pp').onclick=e=>{e.stopPropagation();sodPlayer(pl,p);};
+        pl.querySelector('.prev').onclick=e=>{e.stopPropagation(); if(player.el!==pl) sodPlayer(pl,p); else skipPlayer(-1);};
+        pl.querySelector('.next').onclick=e=>{e.stopPropagation(); if(player.el!==pl) sodPlayer(pl,p); else skipPlayer(1);};
+      }
+      row.querySelectorAll('.ptr:not(.nopv)').forEach(li=>{ li.onclick=e=>{ e.stopPropagation(); if(pl) sodPlayer(pl,p,+li.dataset.i); }; });
+      syncPlayerUI();
+    };
+    if(_mopen===id){ row.classList.add('open'); det.style.maxHeight='none'; wire(); }
+    hd.onclick=()=>{
+      const isOpen=row.classList.contains('open');
+      el.querySelectorAll('.mrow.open').forEach(o=>{ if(o!==row){o.classList.remove('open');o.querySelector('.mdetail').style.maxHeight='0';} });
+      if(isOpen){ row.classList.remove('open'); det.style.maxHeight=det.scrollHeight+'px'; requestAnimationFrame(()=>det.style.maxHeight='0'); _mopen=null; }
+      else{ row.classList.add('open'); fill(); det.style.maxHeight=det.scrollHeight+'px'; _mopen=id; wire();
+        det.addEventListener('transitionend',function te(){ if(row.classList.contains('open'))det.style.maxHeight='none'; det.removeEventListener('transitionend',te); }); }
+    };
+  });
+}
 
 function clearAll(){st.f={nom:new Set(),season:new Set(),genre:new Set(),country:new Set(),decade:new Set()};render();}
 document.getElementById('q').addEventListener('input',e=>{st.q=e.target.value;render();});
