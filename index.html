@@ -956,11 +956,12 @@ function render(){
   lhd.querySelector('.lh-scores').style.visibility=sod?'hidden':'';
   const rows=sod?applySOD():apply();
   // Albums and playlists can show together: when album and playlist seasons are both picked, or
-  // when a search runs with no season picked. Playlists follow the albums under their own heading.
-  // Genre, country and decade only describe albums, so playlists step aside while one is set.
+  // whenever no season is picked (the default view, and searches) — albums first, then playlists
+  // under their own heading. Genre, country and decade only describe albums, so playlists step
+  // aside while one of those is set.
   const sodSel=[...st.f.season].some(isSODSeason), albSel=[...st.f.season].some(x=>!isSODSeason(x));
   const albumOnlyF=st.f.genre.size+st.f.country.size+st.f.decade.size>0;
-  const mixed=!sod && !albumOnlyF && ((sodSel&&albSel) || (!st.f.season.size && !!st.q.trim()));
+  const mixed=!sod && !albumOnlyF && ((sodSel&&albSel) || !st.f.season.size);
   if(mixed && sodState==='idle') loadSOD().then(()=>{ if(!sodMode()) render(); });
   const prows=mixed?applySOD(!sodSel):[];
   document.getElementById('rc').textContent=rows.length;
@@ -1123,7 +1124,16 @@ function renderPlaylists(rows,append){
     el.appendChild(hd);
   }
   const q=st.q.trim().toLowerCase();
+  // Season dividers for playlists too, but only on a plain date sort (contiguous seasons).
+  const showDividers = (st.sortK==='date');
+  let _prevSeason=null;
   rows.forEach(p=>{
+    if(showDividers && p.s!==_prevSeason){
+      const d=document.createElement('div'); d.className='season-div';
+      d.innerHTML=`<span>Season ${p.s} · ${seasonYear(p.s)}</span>`;
+      el.appendChild(d);
+      _prevSeason=p.s;
+    }
     const id='sod|'+p.id;
     const row=document.createElement('div');row.className='mrow';
     const nrp=p.tr.filter(t=>t[5]).length;
